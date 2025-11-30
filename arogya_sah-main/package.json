@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "sms": "node sms-server.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -12,14 +13,20 @@
   "dependencies": {
     "@faker-js/faker": "^9.9.0",
     "axios": "^1.9.0",
+    "cors": "^2.8.5",
     "date-fns": "^4.1.0",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
     "i18next": "^25.3.2",
     "i18next-browser-languagedetector": "^8.2.0",
+    "jspdf": "^2.5.2",
+    "libphonenumber-js": "^1.12.15",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-i18next": "^15.6.1",
-    "react-router-dom": "^7.7.1"
+    "react-router-dom": "^7.7.1",
+    "twilio": "^5.8.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",

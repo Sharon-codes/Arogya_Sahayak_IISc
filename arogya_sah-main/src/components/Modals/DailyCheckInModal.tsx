@@ -3,6 +3,7 @@ import { X, Heart, AlertTriangle, Send } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { format } from 'date-fns';
 import { sendEmergencyAlert } from '../../utils/aiService';
+import { t, symptomLabel } from '../../utils/translations';
 
 const MOOD_LABELS = [
   '😰 Terrible', '😞 Poor', '😐 Okay', '😊 Good', '😄 Great',
@@ -31,14 +32,19 @@ export function DailyCheckInModal() {
       const hasCheckedInToday = state.dailyCheckIns.some(
         checkIn => checkIn.userId === state.user?.id && checkIn.date === today
       );
+
+      const alreadyPromptedToday = state.lastCheckinPromptDate === today;
       
-      if (!hasCheckedInToday && state.showDailyCheckIn) {
-        // Show modal after a short delay
-        const timer = setTimeout(() => setIsOpen(true), 2000);
+      if (!hasCheckedInToday && state.showDailyCheckIn && !alreadyPromptedToday) {
+        const timer = setTimeout(() => {
+          setIsOpen(true);
+          // Mark prompted for the day
+          dispatch({ type: 'SET_LAST_CHECKIN_PROMPT_DATE', payload: today });
+        }, 1200);
         return () => clearTimeout(timer);
       }
     }
-  }, [state.isAuthenticated, state.user, state.dailyCheckIns, today, state.showDailyCheckIn]);
+  }, [state.isAuthenticated, state.user, state.dailyCheckIns, today, state.showDailyCheckIn, state.lastCheckinPromptDate]);
 
   const handleSymptomToggle = (symptom: string) => {
     setSelectedSymptoms(prev =>
@@ -95,10 +101,10 @@ export function DailyCheckInModal() {
     dispatch({ type: 'ADD_CHECK_IN', payload: checkIn });
 
     // Send emergency alert if red flags detected
-    if (redFlags.length > 0 && state.user.emergencyContact) {
+    if (redFlags.length > 0 && state.user.carePartnerPhone) {
       await sendEmergencyAlert(
-        state.user.emergencyContact,
-        state.user.emergencyContactName || 'Emergency Contact',
+        state.user.carePartnerPhone,
+        state.user.carePartnerName || 'Care Partner',
         state.user.name,
         redFlags
       );
@@ -128,10 +134,10 @@ export function DailyCheckInModal() {
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Daily Check-in
+                  {t('dailyCheckinTitle', state.language)}
                 </h2>
                 <p className="text-gray-600 dark:text-gray-300">
-                  How are you feeling today?
+                  {t('dailyCheckinSubtitle', state.language)}
                 </p>
               </div>
             </div>
@@ -148,7 +154,7 @@ export function DailyCheckInModal() {
           {/* Mood Selector */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-              How's your mood today? ({mood}/10)
+              {t('moodQuestion', state.language)} ({mood}/10)
             </label>
             <input
               type="range"
@@ -159,16 +165,16 @@ export function DailyCheckInModal() {
               className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
             />
             <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
-              <span>😰 Poor</span>
-              <span>😐 Okay</span>
-              <span>😄 Great</span>
+              <span>{t('moodPoor', state.language)}</span>
+              <span>{t('moodOkay', state.language)}</span>
+              <span>{t('moodGreat', state.language)}</span>
             </div>
           </div>
 
           {/* Symptoms */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-              Any symptoms today?
+              {t('symptomsQuestion', state.language)}
             </label>
             <div className="grid grid-cols-2 gap-2 mb-3">
               {COMMON_SYMPTOMS.map(symptom => (
@@ -181,7 +187,7 @@ export function DailyCheckInModal() {
                       : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600'
                   } border`}
                 >
-                  {symptom}
+                  {symptomLabel(symptom, state.language)}
                 </button>
               ))}
             </div>
@@ -191,7 +197,7 @@ export function DailyCheckInModal() {
                 type="text"
                 value={customSymptom}
                 onChange={(e) => setCustomSymptom(e.target.value)}
-                placeholder="Add custom symptom"
+                placeholder={t('addCustomSymptom', state.language)}
                 className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 onKeyPress={(e) => e.key === 'Enter' && addCustomSymptom()}
               />
@@ -207,14 +213,14 @@ export function DailyCheckInModal() {
           {/* Notes */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Additional notes
+              {t('additionalNotes', state.language)}
             </label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="How are you feeling overall? Any concerns?"
+              placeholder={t('overallFeelingPlaceholder', state.language)}
             />
           </div>
 
@@ -224,11 +230,11 @@ export function DailyCheckInModal() {
               <div className="flex items-center space-x-2">
                 <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
                 <span className="text-red-700 dark:text-red-300 font-medium">
-                  Health Alert
+                  {t('healthAlert', state.language)}
                 </span>
               </div>
               <p className="text-red-600 dark:text-red-400 text-sm mt-1">
-                Your symptoms may require immediate attention. Your emergency contact will be notified.
+                {t('alertCopy', state.language)}
               </p>
             </div>
           )}
@@ -239,13 +245,13 @@ export function DailyCheckInModal() {
               onClick={handleSkip}
               className="flex-1 px-4 py-2 text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
-              Skip Today
+              {t('skipToday', state.language)}
             </button>
             <button
               onClick={handleSubmit}
               className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              Submit Check-in
+              {t('submitCheckin', state.language)}
             </button>
           </div>
         </div>

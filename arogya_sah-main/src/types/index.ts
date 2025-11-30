@@ -5,6 +5,7 @@ export interface Medicine {
   frequency: string; // e.g., "2 times daily", "Every 8 hours"
   timings: string[]; // e.g., ["08:00", "20:00"]
   instructions?: string;
+  endDate?: Date;
 }
 
 export interface MedicineTrack {
@@ -18,6 +19,7 @@ export interface MedicineTrack {
   completionRate: number;
   assignedBy?: string; // Doctor ID if assigned by doctor
   notes?: string;
+  updatedAt?: Date;
 }
 
 export interface Appointment {
@@ -27,6 +29,7 @@ export interface Appointment {
   title: string;
   date: Date;
   notes?: string;
+  isInitial?: boolean; // true for auto-created first visit; excluded from reminders
 }
 
 export interface DailyLog {
@@ -41,15 +44,29 @@ export interface DailyLog {
 export interface User {
   id: string; // For patients, this is their Patient ID. For doctors, their unique ID.
   name: string;
+  localizedNames?: { [languageCode: string]: string };
+  dateOfBirth?: string; // YYYY-MM-DD for password verification
   email?: string; // Required for doctors, optional for patients
   password?: string; // Added for patient login
+  phone?: string;
   age?: number;
-  emergencyContact?: string;
-  emergencyContactName?: string;
-  userType: 'patient' | 'doctor';
+  gender?: 'male' | 'female' | 'transgender' | 'prefer_not_to_say';
+  // Emergency contact removed in favor of Care Partner fields
+  userType: 'patient' | 'doctor' | 'carePartner';
   assignedDoctor?: string; // Doctor ID for patients
   language?: string;
   isProfileComplete?: boolean; // To check if patient has signed up
+  // Care partner setup (on patient profile)
+  carePartnerName?: string;
+  carePartnerPhone?: string;
+  carePartnerPermissions?: {
+    appointments: boolean;
+    doctorNotes: boolean;
+    adherence: boolean;
+    prescriptions: boolean;
+  };
+  // For care partner users
+  linkedPatientId?: string;
 }
 
 export interface Doctor {
@@ -59,6 +76,9 @@ export interface Doctor {
   specialization: string;
   patients: string[]; // Patient IDs
   licenseNumber: string;
+  phone?: string;
+  password?: string;
+  language?: string;
 }
 
 export interface DailyCheckIn {
@@ -94,4 +114,5 @@ export interface AppState {
   theme: 'light' | 'dark';
   language: string;
   showDailyCheckIn: boolean;
+  lastCheckinPromptDate?: string; // YYYY-MM-DD; to prevent multiple prompts per day
 }

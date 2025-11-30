@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Share2, Link, Key } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { t } from '../../utils/translations';
 
 export function ShareLinkModal() {
   const { state, dispatch } = useApp();
@@ -23,10 +24,10 @@ export function ShareLinkModal() {
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Your Shareable Link
+                  {t('shareTitle', state.language)}
                 </h2>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Copy and share this with your trusted contact.
+                  {t('shareSubtitle', state.language)}
                 </p>
               </div>
             </div>
@@ -43,25 +44,25 @@ export function ShareLinkModal() {
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center space-x-1">
               <Link className="w-4 h-4" />
-              <span>Share URL</span>
+              <span>{t('shareUrl', state.language)}</span>
             </label>
             <input type="text" readOnly value={url} className="w-full px-3 py-2 border border-gray-300 bg-gray-50 rounded-lg" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center space-x-1">
               <Key className="w-4 h-4" />
-              <span>Access Code</span>
+              <span>{t('accessCode', state.language)}</span>
             </label>
             <input type="text" readOnly value={code} className="w-full px-3 py-2 border border-gray-300 bg-gray-50 rounded-lg font-mono" />
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            For security, please share the URL and Access Code separately. The link will grant read-only access to your health data.
+            {t('shareSecurityNote', state.language)}
           </p>
           <button
             onClick={handleClose}
             className="w-full px-4 py-2 bg-brand-dark text-white rounded-lg hover:bg-opacity-90 transition-colors"
           >
-            Done
+            {t('done', state.language)}
           </button>
         </div>
       </div>

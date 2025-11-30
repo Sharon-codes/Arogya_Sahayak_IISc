@@ -96,19 +96,28 @@ Please respond helpfully and identify any red flag symptoms.`;
 }
 
 export async function sendEmergencyAlert(
-  emergencyContact: string, 
-  emergencyContactName: string, 
-  patientName: string, 
-  symptoms: string[]
+  emergencyContact: string,
+  emergencyContactName: string,
+  patientName: string,
+  symptoms: string[],
+  fullMessage?: string
 ): Promise<void> {
-  // In a real application, this would send SMS/email
-  console.log('Emergency Alert:', {
-    to: emergencyContact,
-    contactName: emergencyContactName,
-    patient: patientName,
-    symptoms
-  });
-  
-  // Simulate sending notification
-  alert(`Emergency alert would be sent to ${emergencyContactName} (${emergencyContact}) about ${patientName}'s symptoms: ${symptoms.join(', ')}`);
+  const message = fullMessage || `Emergency alert for ${patientName}: ${symptoms.join(', ')}`;
+  try {
+    const apiUrl = import.meta.env.DEV ? 'http://localhost:4000/send-sms' : '/api/send-sms';
+    const resp = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: emergencyContact, body: message })
+    });
+    if (!resp.ok) {
+      const text = await resp.text();
+      console.warn('SMS API error:', text);
+      alert(`Emergency alert (SMS) could not be sent. Showing message instead.\n\n${message}`);
+      return;
+    }
+  } catch (e) {
+    console.warn('SMS API call failed:', e);
+    alert(`Emergency alert (SMS) could not be sent. Showing message instead.\n\n${message}`);
+  }
 }

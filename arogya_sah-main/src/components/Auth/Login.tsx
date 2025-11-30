@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Lock, Heart, Stethoscope } from 'lucide-react';
+import { User, Lock, Heart, Stethoscope, Users } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export function Login() {
@@ -46,7 +46,29 @@ export function Login() {
           <p className="mt-2 text-gray-600">Keep your health on track</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-lg space-y-6">
+        <div className="bg-white p-6 rounded-2xl shadow-lg space-y-6">
+          <div className="grid grid-cols-3 gap-6 justify-items-center">
+            <Link to="/login" className="group flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full bg-brand-dark text-white flex items-center justify-center">
+                <User className="w-6 h-6" />
+              </div>
+              <span className="mt-2 text-sm text-gray-800">Patient</span>
+            </Link>
+            <Link to="/care-partner/login" className="group flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full bg-gray-100 text-gray-700 group-hover:bg-brand-dark group-hover:text-white flex items-center justify-center transition-colors">
+                <Users className="w-6 h-6" />
+              </div>
+              <span className="mt-2 text-sm text-gray-800">Care Partner</span>
+            </Link>
+            <Link to="/doctor/login" className="group flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full bg-gray-100 text-gray-700 group-hover:bg-brand-dark group-hover:text-white flex items-center justify-center transition-colors">
+                <Stethoscope className="w-6 h-6" />
+              </div>
+              <span className="mt-2 text-sm text-gray-800">Doctor</span>
+            </Link>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
           {error && <p className="text-red-500 text-sm text-center">{error}</p>}
           <div>
             <label htmlFor="patientId" className="block text-sm font-medium text-gray-700 mb-2">
@@ -84,28 +106,16 @@ export function Login() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="w-full bg-brand-dark text-white py-3 rounded-lg text-lg font-medium hover:bg-opacity-90 transition-colors"
-          >
-            Sign In as Patient
-          </button>
+          <button type="submit" className="w-full bg-brand-dark text-white py-3 rounded-lg text-lg font-medium hover:bg-opacity-90 transition-colors">Sign In as Patient</button>
 
           <div className="text-center space-y-2">
             <div>
               <span className="text-gray-600">Don't have an account? </span>
-              <Link to="/signup" className="text-brand-medium hover:text-brand-dark font-medium">
-                Sign up
-              </Link>
-            </div>
-            <div className="border-t pt-2">
-              <Link to="/doctor/login" className="text-sm text-gray-500 hover:text-gray-700 font-medium flex items-center justify-center space-x-1">
-                <Stethoscope className="w-4 h-4" />
-                <span>Are you a Doctor? Login here.</span>
-              </Link>
+              <Link to="/signup" className="text-brand-medium hover:text-brand-dark font-medium">Sign up</Link>
             </div>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

@@ -1,37 +1,27 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Mail, User as UserIcon, Stethoscope, Shield } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Mail, Lock, User as UserIcon, Stethoscope, Shield, Users } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Doctor } from '../../types';
 
 export function DoctorLogin() {
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const { state, dispatch } = useApp();
+  const navigate = useNavigate();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // In a real app, you'd authenticate against a backend.
-    // Here, we find the doctor by email or create a new profile if it doesn't exist.
-    let doctor = state.doctors.find(d => d.email.toLowerCase() === email.toLowerCase());
-
+    setError('');
+    const doctor = state.doctors.find(d => d.email.toLowerCase() === email.toLowerCase());
     if (!doctor) {
-      doctor = {
-        id: 'doc_' + Date.now(),
-        name: name,
-        email: email,
-        specialization: 'General Medicine', // Default specialization
-        patients: [],
-        licenseNumber: `DEMO-${Date.now()}`, // Demo license
-      };
-      dispatch({ type: 'ADD_DOCTOR', payload: doctor });
-    } else {
-      // If doctor exists, we might want to update their name if it's different
-      if (doctor.name !== name) {
-        doctor = { ...doctor, name };
-        // You'd need an UPDATE_DOCTOR action for this in a real scenario
-      }
+      setError('No account found. Please sign up.');
+      return;
+    }
+    if (doctor.password && doctor.password !== password) {
+      setError('Invalid credentials.');
+      return;
     }
 
     // Log the user in
@@ -44,6 +34,9 @@ export function DoctorLogin() {
         userType: 'doctor',
       },
     });
+
+    // Ensure navigation happens immediately after login
+    navigate('/doctor/dashboard');
   };
 
   return (
@@ -62,29 +55,32 @@ export function DoctorLogin() {
             Arogya Sahayak Healthcare Platform
           </p>
         </div>
+        <div className="bg-white p-6 rounded-2xl shadow-lg space-y-6">
+          <div className="grid grid-cols-3 gap-6 justify-items-center">
+            <Link to="/login" className="group flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full bg-gray-100 text-gray-700 group-hover:bg-brand-dark group-hover:text-white flex items-center justify-center transition-colors">
+                <UserIcon className="w-6 h-6" />
+              </div>
+              <span className="mt-2 text-sm text-gray-800">Patient</span>
+            </Link>
+            <Link to="/care-partner/login" className="group flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full bg-gray-100 text-gray-700 group-hover:bg-brand-dark group-hover:text-white flex items-center justify-center transition-colors">
+                <Users className="w-6 h-6" />
+              </div>
+              <span className="mt-2 text-sm text-gray-800">Care Partner</span>
+            </Link>
+            <Link to="/doctor/login" className="group flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full bg-brand-dark text-white flex items-center justify-center">
+                <Stethoscope className="w-6 h-6" />
+              </div>
+              <span className="mt-2 text-sm text-gray-800">Doctor</span>
+            </Link>
+          </div>
 
-        <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-lg space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="flex items-center justify-center space-x-2 text-brand-medium">
             <Shield className="w-5 h-5" />
             <span className="text-sm font-medium">Secure Doctor Login</span>
-          </div>
-
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-              Full Name
-            </label>
-            <div className="relative">
-              <UserIcon className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-              <input
-                id="name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-medium focus:border-transparent text-lg"
-                placeholder="Dr. John Doe"
-              />
-            </div>
           </div>
 
           <div>
@@ -105,19 +101,35 @@ export function DoctorLogin() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="w-full bg-brand-dark text-white py-3 rounded-lg text-lg font-medium hover:bg-opacity-90 transition-colors"
-          >
-            Sign In as Doctor
-          </button>
-
-          <div className="text-center">
-            <Link to="/login" className="text-brand-medium hover:text-brand-dark font-medium">
-              Are you a Patient? Login here.
-            </Link>
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+              <input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-medium focus:border-transparent text-lg"
+                placeholder="••••••••"
+              />
+            </div>
           </div>
+
+          {error && <div className="p-3 bg-red-50 text-red-700 border border-red-200 rounded">{error}</div>}
+
+          <button type="submit" className="w-full bg-brand-dark text-white py-3 rounded-lg text-lg font-medium hover:bg-opacity-90 transition-colors">Sign In as Doctor</button>
+
+          <div className="text-center text-sm text-gray-600">
+            Don’t have an account? <Link to="/doctor/signup" className="text-brand-dark underline">Sign Up</Link>
+          </div>
+
+          <div className="text-center text-sm text-gray-600">Patients and Care Partners can switch above.</div>
         </form>
+        </div>
       </div>
     </div>
   );

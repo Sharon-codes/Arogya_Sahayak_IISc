@@ -1,31 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" class="light"> <!-- Add theme class support -->
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arogya Sahayak - Your Health Companion</title>
-    
-    <meta name="description" content="Arogya Sahayak - AI-powered medicine tracking and healthcare management platform" />
-    <meta name="author" content="Arogya Sahayak Team" />
+<html lang="en" class="light">
 
-    <meta property="og:title" content="Arogya Sahayak - Your Health Companion" />
-    <meta property="og:description" content="AI-powered medicine tracking and healthcare management platform" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://arogyasahayak.com" />
-    <meta property="og:image" content="https://ibb.co/67X3xfSV" />
-    <meta property="og:image:width" content="960" />
-    <meta property="og:image:height" content="600" />	
-    <meta property="og:image:alt" content="Arogya Sahayak Healthcare Platform" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arogya Sahayak - Your Health Companion</title>
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Arogya Sahayak - Your Health Companion" />
-    <meta name="twitter:description" content="AI-powered medicine tracking and healthcare management platform" />
-    <meta name="twitter:site" content="@arogyasahayak" />
-    <meta name="twitter:image" content="https://ibb.co/67X3xfSV" />
+  <meta name="description" content="Arogya Sahayak - AI-powered medicine tracking and healthcare management platform" />
+  <meta name="author" content="Arogya Sahayak Team" />
 
-    <link rel="canonical" href="https://arogyasahayak.com" />
+  <meta property="og:title" content="Arogya Sahayak - Your Health Companion" />
+  <meta property="og:description" content="AI-powered medicine tracking and healthcare management platform" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://arogyasahayak.com" />
+  <meta property="og:image" content="/Logo.jpg" />
+  <meta property="og:image:width" content="960" />
+  <meta property="og:image:height" content="600" />
+  <meta property="og:image:alt" content="Arogya Sahayak Healthcare Platform" />
 
-     <script type="application/ld+json">
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Arogya Sahayak - Your Health Companion" />
+  <meta name="twitter:description" content="AI-powered medicine tracking and healthcare management platform" />
+  <meta name="twitter:site" content="@arogyasahayak" />
+  <meta name="twitter:image" content="/Logo.jpg" />
+  <link rel="icon" type="image/jpeg" href="/Logo.jpg" />
+
+  <link rel="canonical" href="https://arogyasahayak.com" />
+
+  <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -39,9 +41,169 @@
     }
     </script>
 
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <style>
+    /* --- Google Translate Custom Styling --- */
+
+    /* Container positioning - Bottom Left */
+    #google_translate_element {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 10000;
+    }
+
+    /* Hide the Google Translate top banner frame safely */
+    .goog-te-banner-frame.skiptranslate {
+      display: none !important;
+    }
+
+    /* Reset body top margin that Google adds */
+    body {
+      top: 0px !important;
+    }
+
+    /* Customize the widget button - The "Bubble" */
+    .goog-te-gadget-simple {
+      background-color: #0d9488 !important;
+      /* Teal-600 */
+      border: none !important;
+      padding: 12px 24px !important;
+      /* Increased padding for better shape */
+      border-radius: 50px !important;
+      font-family: 'Inter', system-ui, sans-serif !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
+      color: white !important;
+      cursor: pointer !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      /* Space between icon and text */
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      line-height: 1 !important;
+      /* Fix vertical alignment */
+      height: auto !important;
+    }
+
+    /* Add a Globe Icon using CSS */
+    .goog-te-gadget-simple::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 18px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z' /%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      flex-shrink: 0;
+    }
+
+    .goog-te-gadget-simple:hover {
+      background-color: #0f766e !important;
+      /* Teal-700 */
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    /* Text styling inside the button */
+    .goog-te-menu-value {
+      color: white !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      white-space: nowrap !important;
+      max-width: none !important;
+    }
+
+    .goog-te-menu-value span {
+      color: white !important;
+      text-decoration: none !important;
+      border: none !important;
+      /* Remove any borders */
+      font-family: inherit !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+      line-height: normal !important;
+    }
+
+    /* Hide the Google icon */
+    .goog-te-gadget-icon {
+      display: none !important;
+    }
+
+    /* STRICTLY Hide the vertical separator */
+    .goog-te-menu-value span:nth-child(2) {
+      display: none !important;
+      border-left: none !important;
+    }
+
+    /* Sometimes Google puts the separator in a different place, hide all borders */
+    .goog-te-gadget-simple span {
+      border-left: none !important;
+    }
+
+    /* Style the dropdown arrow */
+    .goog-te-menu-value span:last-child {
+      font-size: 10px !important;
+      margin: 0 !important;
+      opacity: 0.9;
+      display: inline-block !important;
+      position: relative !important;
+      top: 0 !important;
+    }
+
+    /* Hide 'Powered by Google' text */
+    .goog-te-gadget {
+      color: transparent !important;
+      font-size: 0 !important;
+    }
+
+    /* Tooltip cleanup */
+    #goog-gt-tt {
+      display: none !important;
+    }
+
+    .goog-text-highlight {
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <!-- Google Translate Container -->
+  <div id="google_translate_element"></div>
+
+  <!-- Optimize Google Translate Loading -->
+  <link rel="preconnect" href="https://translate.google.com">
+  <link rel="preconnect" href="https://translate.googleapis.com">
+  <link rel="dns-prefetch" href="https://translate.google.com">
+  <link rel="dns-prefetch" href="https://translate.googleapis.com">
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,hi,bn,ta,mr,te,kn,ml,gu,ja', // Removed 'ur'
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false,
+        multilanguagePage: true
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+    async></script>
+
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

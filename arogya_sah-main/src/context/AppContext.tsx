@@ -6,17 +6,20 @@ type Action =
   | { type: 'LOGOUT' }
   | { type: 'ADD_PATIENT'; payload: { patient: User; doctorId: string } }
   | { type: 'UPDATE_USER'; payload: User }
+  | { type: 'UPDATE_DOCTOR'; payload: Doctor }
   | { type: 'ADD_TRACK'; payload: MedicineTrack }
   | { type: 'UPDATE_TRACK'; payload: MedicineTrack }
   | { type: 'DELETE_TRACK'; payload: string }
   | { type: 'LOG_MEDICINE'; payload: DailyLog }
   | { type: 'ADD_DOCTOR'; payload: Doctor }
   | { type: 'ADD_APPOINTMENT'; payload: Appointment }
+  | { type: 'UPDATE_APPOINTMENT'; payload: Appointment }
   | { type: 'ADD_CHECK_IN'; payload: DailyCheckIn }
   | { type: 'ADD_CHAT_MESSAGE'; payload: ChatMessage }
   | { type: 'TOGGLE_THEME' }
   | { type: 'SET_LANGUAGE'; payload: string }
   | { type: 'SET_SHOW_DAILY_CHECK_IN'; payload: boolean }
+  | { type: 'SET_LAST_CHECKIN_PROMPT_DATE'; payload: string }
   | { type: 'LOAD_DATA'; payload: Partial<AppState> };
 
 const initialState: AppState = {
@@ -35,12 +38,13 @@ const initialState: AppState = {
   theme: 'light',
   language: 'en',
   showDailyCheckIn: true,
+  lastCheckinPromptDate: undefined,
 };
 
 function appReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'LOGIN':
-      return { ...state, user: action.payload, isAuthenticated: true };
+      return { ...state, user: action.payload, isAuthenticated: true, language: action.payload.language || state.language };
     case 'LOGOUT':
       // Preserve all data, only clear session
       return {
@@ -78,13 +82,27 @@ function appReducer(state: AppState, action: Action): AppState {
     case 'LOG_MEDICINE':
       return {
         ...state,
-        dailyLogs: [...state.dailyLogs.filter(log => !(log.medicineId === action.payload.medicineId && log.date === action.payload.date && log.timing === action.payload.timing)), action.payload],
+        dailyLogs: [
+          ...state.dailyLogs.filter(log => !(log.medicineId === action.payload.medicineId && log.date === action.payload.date && log.timing === action.payload.timing)),
+          action.payload
+        ],
       };
     case 'ADD_DOCTOR':
       if (state.doctors.some(doc => doc.email === action.payload.email)) return state;
       return { ...state, doctors: [...state.doctors, action.payload] };
+    case 'UPDATE_DOCTOR':
+      return {
+        ...state,
+        doctors: state.doctors.map(d => d.id === action.payload.id ? action.payload : d),
+        user: state.user?.id === action.payload.id && state.user.userType === 'doctor' ? { ...state.user, ...action.payload } as User : state.user,
+      };
     case 'ADD_APPOINTMENT':
       return { ...state, appointments: [...state.appointments, action.payload] };
+    case 'UPDATE_APPOINTMENT':
+      return {
+        ...state,
+        appointments: state.appointments.map(appt => appt.id === action.payload.id ? action.payload : appt),
+      };
     case 'ADD_CHECK_IN':
       return { ...state, dailyCheckIns: [...state.dailyCheckIns, action.payload] };
     case 'ADD_CHAT_MESSAGE': {
@@ -105,6 +123,8 @@ function appReducer(state: AppState, action: Action): AppState {
       return { ...state, language: action.payload };
     case 'SET_SHOW_DAILY_CHECK_IN':
       return { ...state, showDailyCheckIn: action.payload };
+    case 'SET_LAST_CHECKIN_PROMPT_DATE':
+      return { ...state, lastCheckinPromptDate: action.payload };
     case 'LOAD_DATA':
       return { ...state, ...action.payload };
     default:
@@ -125,18 +145,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (savedData) {
       try {
         const parsedData = JSON.parse(savedData);
-        // Date object hydration
-        ['tracks', 'appointments', 'dailyCheckIns', 'chatHistory'].forEach(key => {
-          if (parsedData[key]) {
-            parsedData[key] = parsedData[key].map((item: any) => ({
-              ...item,
-              ...(item.startDate && { startDate: new Date(item.startDate) }),
-              ...(item.endDate && { endDate: new Date(item.endDate) }),
-              ...(item.date && { date: new Date(item.date) }),
-              ...(item.timestamp && { timestamp: new Date(item.timestamp) }),
-            }));
-          }
-        });
+        // Rehydrate only the fields that are actual Date objects per entity
+        if (parsedData.tracks) {
+          parsedData.tracks = parsedData.tracks.map((t: any) => ({
+            ...t,
+            ...(t.startDate && { startDate: new Date(t.startDate) }),
+            ...(t.endDate && { endDate: new Date(t.endDate) }),
+            ...(t.updatedAt && { updatedAt: new Date(t.updatedAt) }),
+            medicines: (t.medicines || []).map((m: any) => ({
+              ...m,
+              ...(m.endDate && { endDate: new Date(m.endDate) }),
+            })),
+          }));
+        }
+        if (parsedData.appointments) {
+          parsedData.appointments = parsedData.appointments.map((a: any) => ({
+            ...a,
+            ...(a.date && { date: new Date(a.date) }),
+          }));
+        }
+        if (parsedData.dailyCheckIns) {
+          parsedData.dailyCheckIns = parsedData.dailyCheckIns.map((c: any) => ({
+            ...c,
+            // Keep c.date as the original YYYY-MM-DD string
+            ...(c.timestamp && { timestamp: new Date(c.timestamp) }),
+          }));
+        }
+        if (parsedData.chatHistory) {
+          parsedData.chatHistory = parsedData.chatHistory.map((m: any) => ({
+            ...m,
+            ...(m.timestamp && { timestamp: new Date(m.timestamp) }),
+          }));
+        }
         dispatch({ type: 'LOAD_DATA', payload: parsedData });
       } catch (error) {
         console.error('Error loading saved data:', error);

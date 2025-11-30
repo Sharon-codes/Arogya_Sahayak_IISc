@@ -4,12 +4,15 @@ import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterv
 import { MonthView } from './MonthView';
 import { WeekView } from './WeekView';
 import { DayView } from './DayView';
+import { useApp } from '../../context/AppContext';
+import { t } from '../../utils/translations';
 
 type ViewMode = 'month' | 'week' | 'day';
 
 export function CalendarView() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
+  const { state } = useApp();
 
   const navigatePrevious = () => {
     if (viewMode === 'month') {
@@ -54,17 +57,17 @@ export function CalendarView() {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg">
       {/* Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-6 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-blue-100 rounded-lg">
               <CalendarIcon className="w-6 h-6 text-blue-600" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Calendar</h1>
-              <p className="text-gray-600">View your medication schedule</p>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('calendarTitle', state.language)}</h1>
+              <p className="text-gray-600 dark:text-gray-300">{t('calendarSubtitle', state.language)}</p>
             </div>
           </div>
           
@@ -72,7 +75,7 @@ export function CalendarView() {
             onClick={goToToday}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            Today
+            {t('calendarToday', state.language)}
           </button>
         </div>
 
@@ -109,7 +112,9 @@ export function CalendarView() {
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
-                {mode}
+                {mode === 'month' && t('calendarModeMonth', state.language)}
+                {mode === 'week' && t('calendarModeWeek', state.language)}
+                {mode === 'day' && t('calendarModeDay', state.language)}
               </button>
             ))}
           </div>
