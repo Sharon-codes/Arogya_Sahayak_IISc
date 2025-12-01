@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Settings, Globe, Bell, Moon, Sun, User, Stethoscope, Activity, AlertTriangle, Users, CheckSquare, Download } from 'lucide-react';
+import { Settings, Bell, Moon, Sun, User, Stethoscope, Activity, AlertTriangle, Users, CheckSquare, Download } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { useApp } from '../../context/AppContext';
@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 
 export function SettingsView() {
   const { state, dispatch } = useApp();
-  const [selectedLanguage, setSelectedLanguage] = useState(state.user?.language || state.language);
+
   const [trendMetric, setTrendMetric] = useState<'mood' | 'adherence'>('mood');
 
   const [doctorProfile, setDoctorProfile] = useState(() => {
@@ -75,14 +75,7 @@ export function SettingsView() {
     return { ...day, pct, taken, total };
   }), [state.dailyLogs, last7Days, patientTrackIds]);
 
-  const handleLanguageChange = (language: string) => {
-    setSelectedLanguage(language);
-    if (state.user) {
-      const updatedUser = { ...state.user, language };
-      dispatch({ type: 'UPDATE_USER', payload: updatedUser });
-    }
-    dispatch({ type: 'SET_LANGUAGE', payload: language });
-  };
+
 
   const saveDoctorProfile = () => {
     if (state.user?.userType !== 'doctor') return;
@@ -90,7 +83,7 @@ export function SettingsView() {
     if (!doc) return;
     const updated = { ...doc, name: doctorProfile.name || doc.name, email: doctorProfile.email || doc.email, phone: doctorProfile.phone, specialization: doctorProfile.specialization };
     dispatch({ type: 'UPDATE_DOCTOR', payload: updated });
-    const updatedSession = { ...state.user, name: updated.name, email: updated.email, language: selectedLanguage };
+    const updatedSession = { ...state.user, name: updated.name, email: updated.email, language: state.user?.language || state.language };
     dispatch({ type: 'UPDATE_USER', payload: updatedSession });
     alert('Profile saved.');
   };
@@ -412,37 +405,7 @@ export function SettingsView() {
               </div>
             </div>
           )}
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center"><Globe className="w-5 h-5 mr-2" />{t('language', uiLanguage)}</h2>
-            <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                {(['en', 'hi', 'bn', 'ta', 'mr', 'te', 'kn', 'ml', 'gu', 'ur', 'ja'] as const).map(lang => (
-                  <label key={lang} className="flex items-center space-x-2 cursor-pointer hover:bg-white dark:hover:bg-gray-600 p-2 rounded transition-colors">
-                    <input
-                      type="radio"
-                      value={lang}
-                      checked={selectedLanguage === lang}
-                      onChange={(e) => handleLanguageChange(e.target.value)}
-                      className="h-4 w-4 text-brand-dark focus:ring-brand-medium border-gray-300 cursor-pointer"
-                    />
-                    <span className="text-sm text-gray-900 dark:text-white whitespace-nowrap">
-                      {lang === 'en' && 'English'}
-                      {lang === 'hi' && 'हिंदी'}
-                      {lang === 'bn' && 'বাংলা'}
-                      {lang === 'ta' && 'தமிழ்'}
-                      {lang === 'mr' && 'मराठी'}
-                      {lang === 'te' && 'తెలుగు'}
-                      {lang === 'kn' && 'ಕನ್ನಡ'}
-                      {lang === 'ml' && 'മലയാളം'}
-                      {lang === 'gu' && 'ગુજરાતી'}
-                      {lang === 'ur' && 'اردو'}
-                      {lang === 'ja' && '日本語'}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          </div>
+          {/* Language selection removed in favor of Google Translate widget */}
           {state.user?.userType === 'patient' && (
             <div>
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center"><Stethoscope className="w-5 h-5 mr-2" />{t('doctorVisits', uiLanguage)}</h2>

@@ -22,19 +22,99 @@ type Action =
   | { type: 'SET_LAST_CHECKIN_PROMPT_DATE'; payload: string }
   | { type: 'LOAD_DATA'; payload: Partial<AppState> };
 
+const demoDoctor: Doctor = {
+  id: 'doc_khushi',
+  name: 'Khushi Mhamane',
+  email: 'khushi@arogyasahayak.com',
+  specialization: 'General Physician',
+  patients: ['pat_sharon'],
+  licenseNumber: 'DOC-KHUSHI-01',
+  password: 'password123'
+};
+
+const demoPatient: User = {
+  id: 'pat_sharon',
+  name: 'Sharon Melhi',
+  email: 'sharon@gmail.com',
+  userType: 'patient',
+  assignedDoctor: 'doc_khushi',
+  language: 'en',
+  password: 'password123', // Added for demo login
+  isProfileComplete: true,
+  carePartnerName: 'Dominic',
+  carePartnerPhone: '+919876543210', // Updated to E.164 format for matching
+  carePartnerPermissions: {
+    appointments: true,
+    doctorNotes: true,
+    adherence: true,
+    prescriptions: true
+  }
+};
+
+const demoCarePartner: User = {
+  id: 'cp_dominic',
+  name: 'Dominic',
+  email: 'dominic@gmail.com',
+  userType: 'carePartner',
+  linkedPatientId: 'pat_sharon',
+  language: 'en',
+  password: 'password123' // Added for demo login
+};
+
+// Demo Medications
+const demoTracks: MedicineTrack[] = [
+  {
+    id: 'track_1',
+    patientId: 'pat_sharon',
+    condition: 'Viral Fever',
+    medicines: [
+      { id: 'med_1', name: 'Paracetamol', dosage: '500mg', frequency: '2 times daily', timings: ['09:00', '21:00'] }
+    ],
+    startDate: new Date(),
+    isActive: true,
+    completionRate: 0,
+    assignedBy: 'doc_khushi'
+  },
+  {
+    id: 'track_2',
+    patientId: 'pat_sharon',
+    condition: 'Bacterial Infection',
+    medicines: [
+      { id: 'med_2', name: 'Amoxicillin', dosage: '250mg', frequency: '3 times daily', timings: ['09:00', '14:00', '21:00'] }
+    ],
+    startDate: new Date(),
+    isActive: true,
+    completionRate: 0,
+    assignedBy: 'doc_khushi'
+  }
+];
+
+// Demo Appointments
+const demoAppointments: Appointment[] = [
+  {
+    id: 'appt_1',
+    patientId: 'pat_sharon',
+    doctorId: 'doc_khushi',
+    title: 'Follow-up Visit',
+    date: new Date(new Date().setDate(new Date().getDate() + 1)), // Tomorrow
+    notes: 'Regular checkup for fever progress.'
+  }
+];
+
 const initialState: AppState = {
-  user: null,
-  users: [], // Start with empty users, will be populated by doctors or signup
-  tracks: [],
+  user: null, // Start at Login Page
+  users: [demoPatient, demoCarePartner],
+  tracks: demoTracks,
   dailyLogs: [],
   doctors: [
+    demoDoctor,
     { id: 'doc_1', name: 'Emily Carter', email: 'emily.carter@clinic.com', specialization: 'Cardiology', patients: [], licenseNumber: 'DOC001' },
     { id: 'doc_2', name: 'Ben Adams', email: 'ben.adams@clinic.com', specialization: 'General Medicine', patients: [], licenseNumber: 'DOC002' },
   ],
-  appointments: [],
+  appointments: demoAppointments,
   dailyCheckIns: [],
   chatHistory: [],
-  isAuthenticated: false,
+  isAuthenticated: false, // Start at Login Page
   theme: 'light',
   language: 'en',
   showDailyCheckIn: true,
@@ -141,6 +221,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
 
   useEffect(() => {
+    // DEMO MODE: Local storage loading disabled to ensure fresh demo state on refresh
+    /*
     const savedData = localStorage.getItem('arogyaSahayakData');
     if (savedData) {
       try {
@@ -182,6 +264,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         console.error('Error loading saved data:', error);
       }
     }
+    */
   }, []);
 
   useEffect(() => {
