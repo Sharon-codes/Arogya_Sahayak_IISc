@@ -32,11 +32,11 @@ function AppointmentBanner() {
   return (
     <div
       onClick={handleBannerClick}
-      className="bg-brand-light/50 border-b border-brand-light text-brand-dark py-2 px-4 text-center text-sm cursor-pointer hover:bg-brand-light/80 transition-colors"
+      className="bg-brand-light/50 border-b border-brand-light text-brand-dark py-1.5 sm:py-2 px-2 sm:px-4 text-center text-xs sm:text-sm cursor-pointer hover:bg-brand-light/80 transition-colors"
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-center space-x-2">
-        <Bell className="w-4 h-4" />
-        <span>
+      <div className="max-w-7xl mx-auto flex items-center justify-center space-x-1 sm:space-x-2">
+        <Bell className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+        <span className="truncate">
           {isToday(upcomingAppointments[0].date)
             ? `${t('apptReminderToday', state.language)} ${new Date(upcomingAppointments[0].date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
             : `${t('apptReminderTomorrow', state.language)} ${new Date(upcomingAppointments[0].date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`}
@@ -90,9 +90,9 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-brand-background dark:bg-gray-900 transition-colors">
       <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+          <div className="flex justify-between items-center h-14 sm:h-16">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               {canGoBack && (
                 <button onClick={() => navigate(-1)} className="p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
                   ←
@@ -101,16 +101,17 @@ export function Layout({ children }: LayoutProps) {
               <Logo />
             </div>
 
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
               <button onClick={toggleTheme} className="p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
-                {state.theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                {state.theme === 'light' ? <Moon className="w-4 h-4 sm:w-5 sm:h-5" /> : <Sun className="w-4 h-4 sm:w-5 sm:h-5" />}
               </button>
 
-              <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+              <div className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
                 <User className="w-4 h-4" />
-                <span>{state.user?.localizedNames?.[state.language] || state.user?.name}</span>
-                <span className={`px-2 py-1 text-white rounded text-xs ${state.user?.userType === 'doctor' ? 'bg-brand-dark' : 'bg-brand-medium'}`}>
-                  {state.user?.userType === 'doctor' ? 'Doctor' : state.user?.userType === 'patient' ? 'Patient' : state.user?.userType === 'carePartner' ? 'Care Partner' : ''}
+                <span className="hidden sm:inline max-w-[80px] md:max-w-none truncate">{state.user?.localizedNames?.[state.language] || state.user?.name}</span>
+                <span className={`px-1.5 sm:px-2 py-0.5 sm:py-1 text-white rounded text-[10px] sm:text-xs ${state.user?.userType === 'doctor' ? 'bg-brand-dark' : 'bg-brand-medium'}`}>
+                  <span className="hidden sm:inline">{state.user?.userType === 'doctor' ? 'Doctor' : state.user?.userType === 'patient' ? 'Patient' : state.user?.userType === 'carePartner' ? 'Care Partner' : ''}</span>
+                  <span className="sm:hidden">{state.user?.userType === 'doctor' ? 'Dr' : state.user?.userType === 'patient' ? 'P' : state.user?.userType === 'carePartner' ? 'CP' : ''}</span>
                 </span>
               </div>
 
@@ -129,9 +130,9 @@ export function Layout({ children }: LayoutProps) {
               </Link>
 
 
-              <button onClick={handleLogout} className="flex items-center space-x-1 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-colors">
+              <button onClick={handleLogout} className="flex items-center space-x-1 text-xs sm:text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-colors p-2">
                 <LogOut className="w-4 h-4" />
-                <span>{t('logout', uiLanguage)}</span>
+                <span className="hidden md:inline">{t('logout', uiLanguage)}</span>
               </button>
             </div>
           </div>
@@ -140,26 +141,35 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       <nav className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex space-x-8 overflow-x-auto">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+          <div className="flex space-x-2 sm:space-x-4 md:space-x-8 overflow-x-auto py-2 sm:py-0 scrollbar-hide">
             {navItems.map(({ path, icon: Icon, label }) => (
               <Link
                 key={path}
                 to={path}
-                className={`flex items-center space-x-2 py-4 px-2 border-b-2 text-sm font-medium transition-colors whitespace-nowrap ${location.pathname === path
+                className={`flex flex-col sm:flex-row items-center justify-center sm:space-x-2 py-2 sm:py-4 px-2 sm:px-3 border-b-2 sm:border-b-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap min-w-[60px] sm:min-w-0 ${location.pathname === path
                   ? 'border-brand-dark text-brand-dark dark:border-brand-light dark:text-brand-light'
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
                   }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
+                <Icon className="w-5 h-5 sm:w-4 sm:h-4" />
+                <span className="mt-1 sm:mt-0 text-[10px] sm:text-sm">{label}</span>
               </Link>
             ))}
           </div>
         </div>
+        <style>{`
+          .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+          }
+          .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+          }
+        `}</style>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-4 sm:py-6 lg:py-8">
         {children}
       </main>
     </div>
